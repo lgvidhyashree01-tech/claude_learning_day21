@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Footprint Intelligence Report</title>
+<style>
+:root{
+  --bg-0:#070a12; --bg-1:#0c1120; --bg-2:#10162a;
+  --glass:rgba(255,255,255,0.045); --glass-brd:rgba(255,255,255,0.09);
+  --txt-1:#eef1fb; --txt-2:#9aa3c2; --txt-3:#6b7394;
+  --accent:#6e8bff; --accent-2:#a76bff; --accent-3:#36d1c7;
+  --green:#3ddc97; --yellow:#f2c94c; --orange:#ff9f4d; --red:#ff5c7a;
+  --radius-lg:20px; --radius-md:14px; --radius-sm:9px;
+  --shadow:0 20px 50px rgba(0,0,0,0.45);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;width:100%;overflow-x:hidden;background:var(--bg-0);color:var(--txt-1);font-family:var(--font);}
+body{
+  background:
+    radial-gradient(circle at 15% 0%, rgba(110,139,255,0.12), transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(167,107,255,0.10), transparent 45%),
+    radial-gradient(circle at 50% 100%, rgba(54,209,199,0.08), transparent 50%),
+    var(--bg-0);
+  min-height:100vh;
+}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 20px 80px;}
+a{color:inherit;}
+
+/* HEADER */
+.hero{text-align:center;padding:30px 10px 36px;}
+.hero h1{
+  font-size:clamp(1.7rem,4vw,2.6rem); margin:0 0 8px; font-weight:700;
+  background:linear-gradient(120deg,#fff,#aebcff 60%,#a76bff);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  letter-spacing:-0.01em;
+}
+.hero p{color:var(--txt-2); font-size:0.95rem; max-width:560px; margin:0 auto;}
+.badge-edu{
+  display:inline-flex; align-items:center; gap:6px; margin-top:14px; font-size:0.74rem;
+  padding:6px 14px; border-radius:999px; background:rgba(110,139,255,0.12);
+  border:1px solid rgba(110,139,255,0.3); color:#b9c4ff;
+}
+
+/* SECTION SHELL */
+.section{margin-top:46px;}
+.section-head{display:flex; align-items:baseline; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
+.section-head .num{
+  font-size:0.72rem; font-weight:700; color:var(--accent); background:rgba(110,139,255,0.14);
+  padding:3px 9px; border-radius:7px; letter-spacing:0.03em;
+}
+.section-head h2{font-size:1.25rem; margin:0; font-weight:650;}
+.section-sub{color:var(--txt-3); font-size:0.85rem; margin:-6px 0 18px;}
+
+/* GLASS CARD */
+.card{
+  background:var(--glass); border:1px solid var(--glass-brd); border-radius:var(--radius-lg);
+  backdrop-filter:blur(18px) saturate(160%); -webkit-backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:var(--shadow); padding:22px; transition:transform .25s ease, border-color .25s ease;
+}
+.card:hover{transform:translateY(-2px); border-color:rgba(255,255,255,0.16);}
+
+/* GRID HELPERS */
+.grid{display:grid; gap:16px;}
+.grid-2{grid-template-columns:1fr 1fr;}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.grid-6{grid-template-columns:repeat(6,1fr);}
+@media (max-width:980px){.grid-3,.grid-4,.grid-6{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:620px){.grid-2,.grid-3,.grid-4,.grid-6{grid-template-columns:1fr;}}
+
+/* TAGS */
+.tag{display:inline-flex; align-items:center; gap:5px; font-size:0.66rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; padding:3px 9px; border-radius:999px;}
+.tag-fact{background:rgba(61,220,151,0.14); color:#5be3ad; border:1px solid rgba(61,220,151,0.3);}
+.tag-estimate{background:rgba(255,159,77,0.14); color:#ffb46e; border:1px solid rgba(255,159,77,0.3);}
+.tag-na{background:rgba(155,160,190,0.12); color:#9aa3c2; border:1px solid rgba(155,160,190,0.25);}
+
+/* RISK BADGES */
+.badge{display:inline-flex; align-items:center; gap:5px; font-size:0.7rem; font-weight:700; padding:4px 10px; border-radius:999px;}
+.badge-low{background:rgba(61,220,151,0.16); color:#5be3ad;}
+.badge-medium{background:rgba(242,201,76,0.16); color:#f2c94c;}
+.badge-high{background:rgba(255,159,77,0.16); color:#ff9f4d;}
+.badge-veryhigh{background:rgba(255,92,122,0.16); color:#ff5c7a;}
+
+/* EXEC OVERVIEW GAUGES */
+.gauge-card{display:flex; flex-direction:column; align-items:center; text-align:center;}
+.gauge-title{font-size:0.8rem; color:var(--txt-2); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;}
+.gauge-svg{display:block;}
+.gauge-value{font-size:1.9rem; font-weight:800; margin-top:-66px;}
+.gauge-label{font-size:0.78rem; color:var(--txt-2); margin-top:6px;}
+.kpi-grid .card{text-align:center; padding:20px 14px;}
+.kpi-val{font-size:1.8rem; font-weight:800; background:linear-gradient(120deg,#fff,#aebcff); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.kpi-lbl{font-size:0.74rem; color:var(--txt-2); margin-top:6px; text-transform:uppercase; letter-spacing:0.03em;}
+
+/* FACTS VS ESTIMATES */
+.fe-col h3{font-size:1rem; margin:0 0 14px; display:flex; align-items:center; gap:8px;}
+.fe-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;}
+.fe-item{
+  background:rgba(255,255,255,0.03); border:1px solid var(--glass-brd); border-radius:var(--radius-sm);
+  padding:11px 14px; font-size:0.86rem; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+}
+.fe-item span.txt{color:var(--txt-1);}
+
+/* COMPANY RANKING */
+.company-row{display:grid; grid-template-columns:140px 1fr 90px 110px; align-items:center; gap:14px; padding:13px 0; border-bottom:1px solid var(--glass-brd);}
+.company-row:last-child{border-bottom:none;}
+@media (max-width:700px){.company-row{grid-template-columns:1fr; gap:6px;}}
+.company-name{font-weight:650;}
+.company-services{color:var(--txt-3); font-size:0.78rem;}
+.bar-outer{width:100%; height:8px; border-radius:999px; background:rgba(255,255,255,0.07); overflow:hidden;}
+.bar-inner{height:100%; border-radius:999px; background:linear-gradient(90deg,var(--accent),var(--accent-2)); transition:width 1s ease;}
+
+/* HEATMAP */
+.heatmap-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
+@media (max-width:760px){.heatmap-grid{grid-template-columns:repeat(2,1fr);}}
+.heat-cell{
+  border-radius:var(--radius-md); padding:16px 14px; min-height:96px; display:flex; flex-direction:column;
+  justify-content:space-between; border:1px solid var(--glass-brd); transition:transform .2s ease;
+}
+.heat-cell:hover{transform:scale(1.03);}
+.heat-cell .cat{font-size:0.82rem; font-weight:650;}
+.heat-cell .lvl{font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.03em;}
+.heat-low{background:rgba(61,220,151,0.14);}
+.heat-medium{background:rgba(242,201,76,0.14);}
+.heat-high{background:rgba(255,159,77,0.16);}
+.heat-veryhigh{background:rgba(255,92,122,0.18);}
+
+/* TABLES */
+table{width:100%; border-collapse:collapse; font-size:0.84rem;}
+th{text-align:left; padding:10px 12px; color:var(--txt-2); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.04em; border-bottom:1px solid var(--glass-brd);}
+td{padding:11px 12px; border-bottom:1px solid rgba(255,255,255,0.05); vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+.table-wrap{overflow-x:auto;}
+
+/* RADAR */
+.radar-wrap{display:flex; justify-content:center;}
+.radar-legend{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:14px; font-size:0.78rem; color:var(--txt-2);}
+.radar-legend .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px;}
+
+/* DIGITAL TWIN */
+.twin-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:16px;}
+@media (max-width:700px){.twin-grid{grid-template-columns:1fr;}}
+.twin-item h4{font-size:0.88rem; margin:0 0 6px; display:flex; align-items:center; gap:8px;}
+.twin-item p{font-size:0.84rem; color:var(--txt-2); margin:0; line-height:1.55;}
+
+/* SIMULATOR */
+.sim-controls{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;}
+.sim-btn{
+  background:rgba(255,255,255,0.05); border:1px solid var(--glass-brd); color:var(--txt-1);
+  padding:11px 16px; border-radius:999px; font-size:0.82rem; cursor:pointer; transition:all .2s ease;
+  font-family:var(--font); font-weight:600;
+}
+.sim-btn:hover{background:rgba(110,139,255,0.18); border-color:rgba(110,139,255,0.4); transform:translateY(-2px);}
+.sim-btn.active-applied{background:rgba(61,220,151,0.18); border-color:rgba(61,220,151,0.4); color:#5be3ad;}
+.sim-reset{background:rgba(255,92,122,0.12); border-color:rgba(255,92,122,0.3); color:#ff8aa0;}
+.sim-scores{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:600px){.sim-scores{grid-template-columns:1fr;}}
+.sim-score-card{text-align:center;}
+.sim-delta{font-size:0.76rem; margin-top:6px; min-height:16px;}
+.sim-delta.down{color:#5be3ad;}
+.sim-delta.up{color:#ff8aa0;}
+
+/* INSIGHTS */
+.insight-card{display:flex; gap:14px; align-items:flex-start;}
+.insight-num{
+  flex-shrink:0; width:34px; height:34px; border-radius:10px; background:rgba(110,139,255,0.14);
+  display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--accent); font-size:0.9rem;
+}
+.insight-body p{margin:4px 0 0; font-size:0.84rem; color:var(--txt-2); line-height:1.55;}
+
+/* FOOTER / VERDICT */
+.verdict-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px;}
+@media (max-width:700px){.verdict-grid{grid-template-columns:1fr;}}
+.verdict-item{background:rgba(255,255,255,0.03); border:1px solid var(--glass-brd); border-radius:var(--radius-md); padding:14px 16px;}
+.verdict-item .lbl{font-size:0.72rem; color:var(--txt-3); text-transform:uppercase; letter-spacing:0.03em;}
+.verdict-item .val{font-size:1.05rem; font-weight:650; margin-top:4px;}
+.disclaimer{
+  margin-top:30px; background:rgba(255,159,77,0.07); border:1px solid rgba(255,159,77,0.25);
+  border-radius:var(--radius-md); padding:16px 18px; font-size:0.78rem; color:#d9c4a8; line-height:1.6;
+}
+footer{text-align:center; color:var(--txt-3); font-size:0.74rem; margin-top:50px; padding-top:20px; border-top:1px solid var(--glass-brd);}
+
+/* Tooltip for heatmap/radar */
+.tooltip{
+  position:fixed; pointer-events:none; background:rgba(15,18,32,0.96); border:1px solid var(--glass-brd);
+  border-radius:8px; padding:8px 11px; font-size:0.76rem; color:var(--txt-1); z-index:999; opacity:0;
+  transition:opacity .15s ease; max-width:220px; box-shadow:var(--shadow);
+}
+.tooltip.show{opacity:1;}
+
+.flex-between{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;}
+.muted{color:var(--txt-3); font-size:0.78rem;}
+</style>
+</head>
+<body>
+<div class="tooltip" id="tooltip"></div>
+<div class="wrap">
+
+  <div class="hero">
+    <h1>Digital Footprint Intelligence Report</h1>
+    <p>Educational estimate based only on the services provided by the user.</p>
+    <span class="badge-edu">🔒 No private databases used &nbsp;·&nbsp; Estimates only</span>
+  </div>
+
+  <!-- SECTION 1: EXECUTIVE OVERVIEW -->
+  <div class="section">
+    <div class="section-head"><span class="num">01</span><h2>Executive Overview</h2></div>
+    <div class="section-sub">High-level scoring derived only from the 15 reported services.</div>
+    <div class="grid grid-2" style="margin-bottom:16px;">
+      <div class="card gauge-card">
+        <div class="gauge-title">Digital Footprint Score</div>
+        <svg class="gauge-svg" id="gaugeFootprint" width="220" height="130" viewBox="0 0 220 130"></svg>
+        <div class="gauge-value" id="gaugeFootprintVal">—</div>
+        <div class="gauge-label" id="gaugeFootprintLbl">—</div>
+      </div>
+      <div class="card gauge-card">
+        <div class="gauge-title">Privacy Score</div>
+        <svg class="gauge-svg" id="gaugePrivacy" width="220" height="130" viewBox="0 0 220 130"></svg>
+        <div class="gauge-value" id="gaugePrivacyVal">—</div>
+        <div class="gauge-label" id="gaugePrivacyLbl">—</div>
+      </div>
+    </div>
+    <div class="grid grid-4 kpi-grid">
+      <div class="card"><div class="kpi-val">15</div><div class="kpi-lbl">Total Services Used</div></div>
+      <div class="card"><div class="kpi-val">6</div><div class="kpi-lbl">Parent Companies</div></div>
+      <div class="card"><div class="kpi-val" id="ecoScore">—</div><div class="kpi-lbl">Ecosystem Concentration</div></div>
+      <div class="card"><div class="kpi-val" id="trackSurface">—</div><div class="kpi-lbl">Est. Tracking Surface</div></div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: FACTS VS ESTIMATES -->
+  <div class="section">
+    <div class="section-head"><span class="num">02</span><h2>Facts vs Estimates</h2></div>
+    <div class="section-sub">Strict separation between what is known and what is inferred.</div>
+    <div class="grid grid-2">
+      <div class="card fe-col">
+        <h3><span class="tag tag-fact">Fact</span> Verified Inputs</h3>
+        <ul class="fe-list">
+          <li class="fe-item"><span class="txt">Services used</span><span class="muted">15 apps reported</span></li>
+          <li class="fe-item"><span class="txt">Parent companies</span><span class="muted">6 identified</span></li>
+          <li class="fe-item"><span class="txt">Number of services</span><span class="muted">Instagram, Snapchat, TikTok, YouTube, Discord, WhatsApp, iMessage, Spotify, Roblox, PUBG Mobile, Amazon, Meesho, Google Search, Google Pay, Google Photos</span></li>
+        </ul>
+      </div>
+      <div class="card fe-col">
+        <h3><span class="tag tag-estimate">Estimate</span> Inferred Possibilities</h3>
+        <ul class="fe-list">
+          <li class="fe-item"><span class="txt">Possible interests</span><span class="tag tag-estimate">Estimate</span></li>
+          <li class="fe-item"><span class="txt">Possible shopping behavior</span><span class="tag tag-estimate">Estimate</span></li>
+          <li class="fe-item"><span class="txt">Possible communication patterns</span><span class="tag tag-estimate">Estimate</span></li>
+          <li class="fe-item"><span class="txt">Possible entertainment preferences</span><span class="tag tag-estimate">Estimate</span></li>
+          <li class="fe-item"><span class="txt">Possible technology usage tendencies</span><span class="tag tag-estimate">Estimate</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: COMPANY EXPOSURE RANKING -->
+  <div class="section">
+    <div class="section-head"><span class="num">03</span><h2>Company Exposure Ranking</h2></div>
+    <div class="section-sub">Ranked by number of reported services tied to each parent company. <span class="tag tag-estimate">Exposure level = Estimate</span></div>
+    <div class="card" id="companyRanking"></div>
+  </div>
+
+  <!-- SECTION 4: EXPOSURE HEATMAP -->
+  <div class="section">
+    <div class="section-head"><span class="num">04</span><h2>Exposure Heatmap</h2></div>
+    <div class="section-sub">Category-level estimated exposure based on reported app categories. <span class="tag tag-estimate">Estimate</span></div>
+    <div class="card">
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: DATA COLLECTION MATRIX -->
+  <div class="section">
+    <div class="section-head"><span class="num">05</span><h2>Data Collection Matrix</h2></div>
+    <div class="section-sub">Evidence references only the reported applications. <span class="tag tag-estimate">Exposure & Risk = Estimate</span></div>
+    <div class="card table-wrap">
+      <table id="matrixTable"></table>
+    </div>
+  </div>
+
+  <!-- SECTION 6: RISK RADAR -->
+  <div class="section">
+    <div class="section-head"><span class="num">06</span><h2>Risk Radar</h2></div>
+    <div class="section-sub">Six-dimension estimated exposure profile. <span class="tag tag-estimate">Estimate</span></div>
+    <div class="card">
+      <div class="radar-wrap"><svg id="radarSvg" width="420" height="420" viewBox="0 0 420 420"></svg></div>
+      <div class="radar-legend" id="radarLegend"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 7: DIGITAL TWIN PROFILE -->
+  <div class="section">
+    <div class="section-head"><span class="num">07</span><h2>Digital Twin Profile</h2></div>
+    <div class="section-sub">A speculative behavioral sketch. Every line is an estimate.</div>
+    <div class="card">
+      <div class="twin-grid" id="twinGrid"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 8: MOST VALUABLE DATA ASSETS -->
+  <div class="section">
+    <div class="section-head"><span class="num">08</span><h2>Most Valuable Data Assets</h2></div>
+    <div class="section-sub">Ranked by estimated value to advertisers/data brokers. <span class="tag tag-estimate">Estimate</span></div>
+    <div class="card table-wrap">
+      <table id="assetsTable"></table>
+    </div>
+  </div>
+
+  <!-- SECTION 9: WOW INSIGHTS -->
+  <div class="section">
+    <div class="section-head"><span class="num">09</span><h2>Wow Insights</h2></div>
+    <div class="section-sub">Five educational observations grounded in the reported services.</div>
+    <div class="grid grid-2" id="insightsGrid"></div>
+  </div>
+
+  <!-- SECTION 10: PRIVACY IMPROVEMENT SIMULATOR -->
+  <div class="section">
+    <div class="section-head"><span class="num">10</span><h2>Privacy Improvement Simulator</h2></div>
+    <div class="section-sub">Interactive — see how hypothetical changes might shift the scores.</div>
+    <div class="card">
+      <div class="sim-controls">
+        <button class="sim-btn" data-action="social">📉 Reduce Social Media Usage</button>
+        <button class="sim-btn" data-action="shopping">🛍️ Remove One Shopping Platform</button>
+        <button class="sim-btn" data-action="tracking">🛰️ Reduce Tracking Surface</button>
+        <button class="sim-btn" data-action="diversify">🔀 Diversify Ecosystems</button>
+        <button class="sim-btn" data-action="settings">⚙️ Improve Privacy Settings</button>
+        <button class="sim-btn sim-reset" data-action="reset">↺ Reset Simulation</button>
+      </div>
+      <div class="sim-scores">
+        <div class="sim-score-card">
+          <div class="gauge-title">Simulated Digital Footprint</div>
+          <svg class="gauge-svg" id="simGaugeFootprint" width="220" height="130" viewBox="0 0 220 130"></svg>
+          <div class="gauge-value" id="simFootprintVal">—</div>
+          <div class="sim-delta" id="simFootprintDelta"></div>
+        </div>
+        <div class="sim-score-card">
+          <div class="gauge-title">Simulated Privacy Score</div>
+          <svg class="gauge-svg" id="simGaugePrivacy" width="220" height="130" viewBox="0 0 220 130"></svg>
+          <div class="gauge-value" id="simPrivacyVal">—</div>
+          <div class="sim-delta" id="simPrivacyDelta"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 11: PRIVACY IMPROVEMENT PLAN -->
+  <div class="section">
+    <div class="section-head"><span class="num">11</span><h2>Privacy Improvement Plan</h2></div>
+    <div class="section-sub">A general-purpose roadmap, not tailored to private account data.</div>
+    <div class="card table-wrap">
+      <table id="planTable"></table>
+    </div>
+  </div>
+
+  <!-- SECTION 12: FINAL VERDICT -->
+  <div class="section">
+    <div class="section-head"><span class="num">12</span><h2>Final Verdict</h2></div>
+    <div class="card">
+      <div class="verdict-grid" id="verdictGrid"></div>
+      <div class="disclaimer">
+        ⚠️ This dashboard is an educational estimate generated solely from the applications provided by the user. It does not use private databases, hidden records, or personal account information. Estimates may be inaccurate and should not be treated as facts.
+      </div>
+    </div>
+  </div>
+
+  <footer>Digital Footprint Intelligence Report · Educational tool · All scores are estimates</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===========================================================
+   DATA MODEL (Facts)
+=========================================================== */
+const SERVICES = [
+  {name:'Instagram', company:'Meta', category:'Social Media'},
+  {name:'Snapchat', company:'Snap Inc.', category:'Social Media'},
+  {name:'TikTok', company:'ByteDance', category:'Social Media'},
+  {name:'YouTube', company:'Google (Alphabet)', category:'Entertainment'},
+  {name:'Discord', company:'Discord Inc.', category:'Communication'},
+  {name:'WhatsApp', company:'Meta', category:'Communication'},
+  {name:'iMessage', company:'Apple', category:'Communication'},
+  {name:'Spotify', company:'Spotify', category:'Entertainment'},
+  {name:'Roblox', company:'Roblox Corp', category:'Gaming'},
+  {name:'PUBG Mobile', company:'Krafton', category:'Gaming'},
+  {name:'Amazon', company:'Amazon', category:'Shopping'},
+  {name:'Meesho', company:'Meesho', category:'Shopping'},
+  {name:'Google Search', company:'Google (Alphabet)', category:'Search'},
+  {name:'Google Pay', company:'Google (Alphabet)', category:'Payments'},
+  {name:'Google Photos', company:'Google (Alphabet)', category:'Photos & Cloud'}
+];
+
+const $ = id => document.getElementById(id);
+
+/* ===========================================================
+   DERIVED FACTS
+=========================================================== */
+const companyMap = {};
+SERVICES.forEach(s=>{
+  if(!companyMap[s.company]) companyMap[s.company] = [];
+  companyMap[s.company].push(s.name);
+});
+const companies = Object.keys(companyMap).map(name=>({
+  name, services: companyMap[name], count: companyMap[name].length
+})).sort((a,b)=>b.count-a.count);
+
+const categoryMap = {};
+SERVICES.forEach(s=>{
+  if(!categoryMap[s.category]) categoryMap[s.category] = [];
+  categoryMap[s.category].push(s.name);
+});
+
+const totalServices = SERVICES.length;
+const totalCompanies = companies.length;
+
+/* ===========================================================
+   BASE SCORING (Estimates — transparent simple heuristic)
+=========================================================== */
+const baseState = {
+  footprint: 0,
+  privacy: 0
+};
+
+function computeBaseScores(){
+  // Footprint score: more services + heavier concentration in one company -> higher footprint
+  const serviceFactor = Math.min(60, totalServices * 3.2);     // up to 60
+  const googleCount = companyMap['Google (Alphabet)'] ? companyMap['Google (Alphabet)'].length : 0;
+  const metaCount = companyMap['Meta'] ? companyMap['Meta'].length : 0;
+  const concentrationFactor = Math.min(25, (googleCount + metaCount) * 4); // up to 25
+  const categorySpread = Object.keys(categoryMap).length;
+  const spreadFactor = Math.min(15, categorySpread * 2); // up to 15
+
+  const footprint = Math.round(Math.min(100, serviceFactor + concentrationFactor + spreadFactor));
+  const privacy = Math.round(Math.max(0, 100 - footprint * 0.95));
+
+  return {footprint, privacy};
+}
+
+const scores = computeBaseScores();
+baseState.footprint = scores.footprint;
+baseState.privacy = scores.privacy;
+
+/* ===========================================================
+   GAUGE RENDERING (semi-circle SVG)
+=========================================================== */
+function classifyFootprint(score){
+  if(score <= 30) return {label:'Minimal', color:'#3ddc97', emoji:'🟢'};
+  if(score <= 60) return {label:'Moderate', color:'#f2c94c', emoji:'🟡'};
+  if(score <= 80) return {label:'Significant', color:'#ff9f4d', emoji:'🟠'};
+  return {label:'Extensive', color:'#ff5c7a', emoji:'🔴'};
+}
+function classifyPrivacy(score){
+  if(score <= 30) return {label:'Weak', color:'#ff5c7a', emoji:'🔴'};
+  if(score <= 60) return {label:'Fair', color:'#ff9f4d', emoji:'🟠'};
+  if(score <= 80) return {label:'Good', color:'#f2c94c', emoji:'🟡'};
+  return {label:'Strong', color:'#3ddc97', emoji:'🟢'};
+}
+
+function polarToCartesian(cx, cy, r, angleDeg){
+  const a = (angleDeg-180) * Math.PI / 180;
+  return { x: cx + r*Math.cos(a), y: cy + r*Math.sin(a) };
+}
+
+function describeArc(cx, cy, r, startAngle, endAngle){
+  const start = polarToCartesian(cx, cy, r, endAngle);
+  const end = polarToCartesian(cx, cy, r, startAngle);
+  const largeArc = endAngle - startAngle <= 180 ? "0" : "1";
+  return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 1 ${end.x} ${end.y}`;
+}
+
+function renderGauge(svgId, value, colorFn, valEl, lblEl, animate){
+  const svg = $(svgId);
+  const cx = 110, cy = 110, r = 90;
+  const pct = Math.max(0, Math.min(100, value)) / 100;
+  const angle = pct * 180;
+  const info = colorFn(value);
+
+  svg.innerHTML = `
+    <path d="${describeArc(cx,cy,r,0,180)}" stroke="rgba(255,255,255,0.08)" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path id="${svgId}_arc" d="${describeArc(cx,cy,r,0,0.001)}" stroke="${info.color}" stroke-width="16" fill="none" stroke-linecap="round" style="transition:d 1.1s cubic-bezier(.4,0,.2,1), stroke 0.4s;"/>
+  `;
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      const arcEl = $(svgId+'_arc');
+      if(arcEl) arcEl.setAttribute('d', describeArc(cx,cy,r,0,Math.max(angle,0.001)));
+    });
+  });
+
+  if(valEl) $(valEl).textContent = value + ' / 100';
+  if(lblEl) $(lblEl).innerHTML = `${info.emoji} ${info.label}`;
+  if(valEl) $(valEl).style.color = info.color;
+}
+
+renderGauge('gaugeFootprint', baseState.footprint, classifyFootprint, 'gaugeFootprintVal', 'gaugeFootprintLbl');
+renderGauge('gaugePrivacy', baseState.privacy, classifyPrivacy, 'gaugePrivacyVal', 'gaugePrivacyLbl');
+
+/* Ecosystem concentration + tracking surface KPIs */
+const ecoConcentrationPct = Math.round(((companyMap['Google (Alphabet)']?.length||0) + (companyMap['Meta']?.length||0)) / totalServices * 100);
+$('ecoScore').textContent = ecoConcentrationPct + '%';
+const trackingLabel = baseState.footprint > 60 ? 'High' : baseState.footprint > 30 ? 'Moderate' : 'Low';
+$('trackSurface').textContent = trackingLabel;
+
+/* ===========================================================
+   SECTION 3: COMPANY EXPOSURE RANKING
+=========================================================== */
+function exposureLevelForCount(count){
+  if(count >= 5) return {label:'Very High', cls:'badge-veryhigh'};
+  if(count >= 3) return {label:'High', cls:'badge-high'};
+  if(count >= 2) return {label:'Medium', cls:'badge-medium'};
+  return {label:'Low', cls:'badge-low'};
+}
+
+function renderCompanyRanking(){
+  const maxCount = companies[0].count;
+  const html = companies.map(c=>{
+    const exposure = exposureLevelForCount(c.count);
+    const widthPct = Math.round((c.count/maxCount)*100);
+    return `
+      <div class="company-row">
+        <div class="company-name">${c.name}</div>
+        <div>
+          <div class="company-services">${c.services.join(', ')}</div>
+          <div class="bar-outer" style="margin-top:6px;"><div class="bar-inner" style="width:${widthPct}%;"></div></div>
+        </div>
+        <div class="muted">${c.count} service${c.count>1?'s':''}</div>
+        <div><span class="badge ${exposure.cls}">${exposure.label}</span> <span class="tag tag-estimate">Estimate</span></div>
+      </div>`;
+  }).join('');
+  $('companyRanking').innerHTML = html;
+}
+renderCompanyRanking();
+
+/* ===========================================================
+   SECTION 4: EXPOSURE HEATMAP
+=========================================================== */
+const HEAT_LEVELS = {
+  'Communication': {level:'High', services:['Discord','WhatsApp','iMessage']},
+  'Social Media': {level:'Very High', services:['Instagram','Snapchat','TikTok']},
+  'Entertainment': {level:'Medium', services:['YouTube','Spotify']},
+  'Shopping': {level:'High', services:['Amazon','Meesho']},
+  'Gaming': {level:'Medium', services:['Roblox','PUBG Mobile']},
+  'Payments': {level:'High', services:['Google Pay']},
+  'Search': {level:'Very High', services:['Google Search']},
+  'Photos & Cloud': {level:'Medium', services:['Google Photos']}
+};
+const heatClass = {Low:'heat-low', Medium:'heat-medium', High:'heat-high', 'Very High':'heat-veryhigh'};
+
+function renderHeatmap(){
+  const grid = $('heatmapGrid');
+  grid.innerHTML = Object.keys(HEAT_LEVELS).map(cat=>{
+    const info = HEAT_LEVELS[cat];
+    return `
+      <div class="heat-cell ${heatClass[info.level]}" data-tip="${cat}: ${info.level} exposure (Estimate). Based on: ${info.services.join(', ')}.">
+        <div class="cat">${cat}</div>
+        <div class="lvl">${info.level}</div>
+      </div>`;
+  }).join('');
+  attachTooltips('.heat-cell');
+}
+renderHeatmap();
+
+/* ===========================================================
+   SECTION 5: DATA COLLECTION MATRIX
+=========================================================== */
+const MATRIX_ROWS = [
+  {cat:'Identity Signals', exposure:'High', evidence:'Google Search, Google Pay, Google Photos, iMessage all tied to identity-linked accounts.', risk:'High'},
+  {cat:'Social Graph', exposure:'Very High', evidence:'Instagram, Snapchat, TikTok, Discord, WhatsApp reveal friend/follower networks.', risk:'Very High'},
+  {cat:'Interests', exposure:'High', evidence:'YouTube, Spotify, TikTok recommendations reflect content interests.', risk:'Medium'},
+  {cat:'Content Consumption', exposure:'High', evidence:'YouTube and Spotify track watch/listen history.', risk:'Medium'},
+  {cat:'Purchase Activity', exposure:'High', evidence:'Amazon and Meesho order and browsing history.', risk:'High'},
+  {cat:'Payment Signals', exposure:'High', evidence:'Google Pay transaction metadata.', risk:'High'},
+  {cat:'Location Signals', exposure:'Medium', evidence:'Google Pay, Google Search and messaging apps may capture location context.', risk:'Medium'},
+  {cat:'Device Signals', exposure:'Medium', evidence:'All 15 apps contribute device/OS/session metadata.', risk:'Medium'},
+  {cat:'Search Behavior', exposure:'Very High', evidence:'Google Search is a direct, continuous intent signal.', risk:'Very High'},
+  {cat:'Media Storage', exposure:'Medium', evidence:'Google Photos stores personal image/video library.', risk:'Medium'}
+];
+const riskClass = {Low:'badge-low', Medium:'badge-medium', High:'badge-high', 'Very High':'badge-veryhigh'};
+
+function renderMatrix(){
+  const rows = MATRIX_ROWS.map(r=>`
+    <tr>
+      <td>${r.cat}</td>
+      <td><span class="badge ${riskClass[r.exposure]}">${r.exposure}</span></td>
+      <td class="muted" style="max-width:320px;">${r.evidence}</td>
+      <td><span class="badge ${riskClass[r.risk]}">${r.risk}</span> <span class="tag tag-estimate">Estimate</span></td>
+    </tr>`).join('');
+  $('matrixTable').innerHTML = `
+    <thead><tr><th>Category</th><th>Exposure Level</th><th>Evidence</th><th>Risk Level</th></tr></thead>
+    <tbody>${rows}</tbody>`;
+}
+renderMatrix();
+
+/* ===========================================================
+   SECTION 6: RISK RADAR (SVG)
+=========================================================== */
+const RADAR_DIMENSIONS = [
+  {label:'Profiling Exposure', value:78},
+  {label:'Advertising Exposure', value:82},
+  {label:'Data Aggregation', value:74},
+  {label:'Ecosystem Lock-In', value:68},
+  {label:'Identity Correlation', value:71},
+  {label:'Behavioral Tracking', value:80}
+];
+
+function renderRadar(){
+  const svg = $('radarSvg');
+  const cx = 210, cy = 210, r = 150;
+  const n = RADAR_DIMENSIONS.length;
+  const levels = 4;
+
+  let html = '';
+  // grid rings
+  for(let lvl=1; lvl<=levels; lvl++){
+    const ringR = r*(lvl/levels);
+    let pts = [];
+    for(let i=0;i<n;i++){
+      const angle = (360/n)*i - 90;
+      const p = polarToCartesianDeg(cx,cy,ringR,angle);
+      pts.push(`${p.x},${p.y}`);
+    }
+    html += `<polygon points="${pts.join(' ')}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>`;
+  }
+  // axes + labels
+  for(let i=0;i<n;i++){
+    const angle = (360/n)*i - 90;
+    const p = polarToCartesianDeg(cx,cy,r,angle);
+    html += `<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>`;
+    const lp = polarToCartesianDeg(cx,cy,r+34,angle);
+    html += `<text x="${lp.x}" y="${lp.y}" fill="#9aa3c2" font-size="11" text-anchor="middle" dominant-baseline="middle">${RADAR_DIMENSIONS[i].label}</text>`;
+  }
+  // data polygon
+  let dataPts = [];
+  RADAR_DIMENSIONS.forEach((d,i)=>{
+    const angle = (360/n)*i - 90;
+    const rr = r*(d.value/100);
+    const p = polarToCartesianDeg(cx,cy,rr,angle);
+    dataPts.push(`${p.x},${p.y}`);
+  });
+  html += `<polygon points="${dataPts.join(' ')}" fill="rgba(110,139,255,0.25)" stroke="#6e8bff" stroke-width="2"/>`;
+  RADAR_DIMENSIONS.forEach((d,i)=>{
+    const angle = (360/n)*i - 90;
+    const rr = r*(d.value/100);
+    const p = polarToCartesianDeg(cx,cy,rr,angle);
+    html += `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#a76bff" stroke="#0c1120" stroke-width="1.5" class="radar-dot" data-tip="${d.label}: ${d.value}/100 (Estimate)"/>`;
+  });
+
+  svg.innerHTML = html;
+  attachTooltips('.radar-dot');
+
+  $('radarLegend').innerHTML = RADAR_DIMENSIONS.map(d=>
+    `<span><span class="dot" style="background:#6e8bff;"></span>${d.label}: ${d.value}/100</span>`
+  ).join('') + `<span class="tag tag-estimate">All values are Estimates</span>`;
+}
+function polarToCartesianDeg(cx,cy,r,angleDeg){
+  const a = angleDeg * Math.PI/180;
+  return {x: cx + r*Math.cos(a), y: cy + r*Math.sin(a)};
+}
+renderRadar();
+
+/* ===========================================================
+   SECTION 7: DIGITAL TWIN PROFILE
+=========================================================== */
+const TWIN_PROFILE = [
+  {title:'Communication Style', icon:'💬', text:'Likely uses a mix of group chats (Discord) and private messaging (WhatsApp, iMessage), suggesting both community-based and close-contact communication habits.'},
+  {title:'Shopping Tendencies', icon:'🛒', text:'Presence on both Amazon and Meesho may suggest price-comparison behavior or interest in both premium and value/budget retail segments.'},
+  {title:'Entertainment Patterns', icon:'🎬', text:'YouTube and Spotify usage together suggest regular video and audio media consumption, possibly across varied genres.'},
+  {title:'Gaming Interests', icon:'🎮', text:'Roblox and PUBG Mobile suggest interest in both sandbox/creative gaming and competitive mobile gaming genres.'},
+  {title:'Technology Usage', icon:'📱', text:'Heavy reliance on Google services (Search, Pay, Photos) alongside Apple iMessage may indicate a mixed-device or Android-primary household with at least one Apple device.'}
+];
+function renderTwin(){
+  $('twinGrid').innerHTML = TWIN_PROFILE.map(t=>`
+    <div class="twin-item">
+      <h4>${t.icon} ${t.title} <span class="tag tag-estimate">Estimate</span></h4>
+      <p>${t.text}</p>
+    </div>`).join('');
+}
+renderTwin();
+
+/* ===========================================================
+   SECTION 8: MOST VALUABLE DATA ASSETS
+=========================================================== */
+const ASSETS = [
+  {asset:'Social Connections', value:'Very High', likelihood:'High', evidence:'Instagram, Snapchat, TikTok, Discord, WhatsApp'},
+  {asset:'Search Intent', value:'Very High', likelihood:'Very High', evidence:'Google Search'},
+  {asset:'Purchase History', value:'High', likelihood:'High', evidence:'Amazon, Meesho'},
+  {asset:'Payment Activity', value:'High', likelihood:'Medium', evidence:'Google Pay'},
+  {asset:'Content Interests', value:'High', likelihood:'High', evidence:'YouTube, Spotify, TikTok'},
+  {asset:'Media Library', value:'Medium', likelihood:'Medium', evidence:'Google Photos'},
+  {asset:'Gaming Behavior', value:'Medium', likelihood:'Medium', evidence:'Roblox, PUBG Mobile'}
+];
+function renderAssets(){
+  const rows = ASSETS.map(a=>`
+    <tr>
+      <td>${a.asset}</td>
+      <td><span class="badge ${riskClass[a.value]}">${a.value}</span></td>
+      <td><span class="badge ${riskClass[a.likelihood]}">${a.likelihood}</span> <span class="tag tag-estimate">Estimate</span></td>
+    </tr>`).join('');
+  $('assetsTable').innerHTML = `
+    <thead><tr><th>Asset</th><th>Estimated Value</th><th>Collection Likelihood</th></tr></thead>
+    <tbody>${rows}</tbody>`;
+}
+renderAssets();
+
+/* ===========================================================
+   SECTION 9: WOW INSIGHTS
+=========================================================== */
+const INSIGHTS = [
+  {fact:'Fact: 5 of the 15 reported services (YouTube, Google Search, Google Pay, Google Photos) trace to a single parent company, Alphabet.', estimate:'Estimate: this concentration may allow one company to correlate search, payment, media, and video behavior into a single profile.'},
+  {fact:'Fact: Both Amazon and Meesho are reported as shopping platforms.', estimate:'Estimate: using two competing marketplaces could indicate price-sensitivity or comparison-shopping habits.'},
+  {fact:'Fact: Three social/short-video apps are reported — Instagram, Snapchat, and TikTok.', estimate:'Estimate: overlapping social platforms commonly correlate to higher exposure to algorithmic content profiling and ad targeting.'},
+  {fact:'Fact: Both WhatsApp and iMessage are reported as messaging apps.', estimate:'Estimate: this could suggest communication across both Android and iOS contacts, or a personal/professional split.'},
+  {fact:'Fact: Two gaming apps are reported — Roblox and PUBG Mobile.', estimate:'Estimate: this combination may suggest exposure to in-app purchase and engagement-driven monetization mechanics common to both titles.'}
+];
+function renderInsights(){
+  $('insightsGrid').innerHTML = INSIGHTS.map((ins,i)=>`
+    <div class="card insight-card">
+      <div class="insight-num">${i+1}</div>
+      <div class="insight-body">
+        <div><span class="tag tag-fact">Fact</span></div>
+        <p>${ins.fact}</p>
+        <div style="margin-top:8px;"><span class="tag tag-estimate">Estimate</span></div>
+        <p>${ins.estimate}</p>
+      </div>
+    </div>`).join('');
+}
+renderInsights();
+
+/* ===========================================================
+   SECTION 10: PRIVACY IMPROVEMENT SIMULATOR
+=========================================================== */
+const SIM_ACTIONS = {
+  social:     {footprintDelta:-9,  privacyDelta:+7,  label:'Reduce Social Media Usage'},
+  shopping:   {footprintDelta:-5,  privacyDelta:+4,  label:'Remove One Shopping Platform'},
+  tracking:   {footprintDelta:-11, privacyDelta:+9,  label:'Reduce Tracking Surface'},
+  diversify:  {footprintDelta:-6,  privacyDelta:+5,  label:'Diversify Ecosystems'},
+  settings:   {footprintDelta:-7,  privacyDelta:+10, label:'Improve Privacy Settings'}
+};
+let appliedActions = new Set();
+
+function getSimulatedScores(){
+  let f = baseState.footprint;
+  let p = baseState.privacy;
+  appliedActions.forEach(key=>{
+    f += SIM_ACTIONS[key].footprintDelta;
+    p += SIM_ACTIONS[key].privacyDelta;
+  });
+  f = Math.max(0, Math.min(100, Math.round(f)));
+  p = Math.max(0, Math.min(100, Math.round(p)));
+  return {f, p};
+}
+
+function renderSimulator(){
+  const {f, p} = getSimulatedScores();
+  renderGauge('simGaugeFootprint', f, classifyFootprint, 'simFootprintVal', null);
+  renderGauge('simGaugePrivacy', p, classifyPrivacy, 'simPrivacyVal', null);
+
+  const fDelta = f - baseState.footprint;
+  const pDelta = p - baseState.privacy;
+  const fEl = $('simFootprintDelta');
+  const pEl = $('simPrivacyDelta');
+  fEl.textContent = fDelta === 0 ? 'No change from baseline' : (fDelta < 0 ? `▼ ${Math.abs(fDelta)} from baseline` : `▲ ${fDelta} from baseline`);
+  fEl.className = 'sim-delta ' + (fDelta < 0 ? 'down' : fDelta > 0 ? 'up' : '');
+  pEl.textContent = pDelta === 0 ? 'No change from baseline' : (pDelta > 0 ? `▲ ${pDelta} from baseline` : `▼ ${Math.abs(pDelta)} from baseline`);
+  pEl.className = 'sim-delta ' + (pDelta > 0 ? 'down' : pDelta < 0 ? 'up' : '');
+}
+renderSimulator();
+
+document.querySelectorAll('.sim-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const action = btn.dataset.action;
+    if(action === 'reset'){
+      appliedActions.clear();
+      document.querySelectorAll('.sim-btn').forEach(b=>b.classList.remove('active-applied'));
+      renderSimulator();
+      return;
+    }
+    if(appliedActions.has(action)){
+      appliedActions.delete(action);
+      btn.classList.remove('active-applied');
+    }else{
+      appliedActions.add(action);
+      btn.classList.add('active-applied');
+    }
+    renderSimulator();
+  });
+});
+
+/* ===========================================================
+   SECTION 11: PRIVACY IMPROVEMENT PLAN
+=========================================================== */
+const PLAN = [
+  {priority:'High', rec:'Review and restrict ad personalization settings across Google and Meta accounts.', impact:'High', difficulty:'Low'},
+  {priority:'High', rec:'Limit cross-app data sharing on social platforms (Instagram, Snapchat, TikTok) via in-app privacy settings.', impact:'High', difficulty:'Medium'},
+  {priority:'Medium', rec:'Use separate accounts or guest checkout for one of the two shopping platforms (Amazon, Meesho).', impact:'Medium', difficulty:'Low'},
+  {priority:'Medium', rec:'Periodically clear Google Search and YouTube watch/search history.', impact:'Medium', difficulty:'Low'},
+  {priority:'Medium', rec:'Review payment app (Google Pay) permissions and connected merchant access.', impact:'Medium', difficulty:'Medium'},
+  {priority:'Low', rec:'Diversify cloud photo storage instead of relying solely on Google Photos.', impact:'Low', difficulty:'High'}
+];
+function renderPlan(){
+  const rows = PLAN.map(p=>`
+    <tr>
+      <td><span class="badge ${riskClass[p.priority]||'badge-medium'}">${p.priority}</span></td>
+      <td>${p.rec}</td>
+      <td><span class="badge ${riskClass[p.impact]||'badge-medium'}">${p.impact}</span></td>
+      <td><span class="badge ${riskClass[p.difficulty]||'badge-medium'}">${p.difficulty}</span></td>
+    </tr>`).join('');
+  $('planTable').innerHTML = `
+    <thead><tr><th>Priority</th><th>Recommendation</th><th>Expected Impact</th><th>Difficulty</th></tr></thead>
+    <tbody>${rows}</tbody>`;
+}
+renderPlan();
+
+/* ===========================================================
+   SECTION 12: FINAL VERDICT
+=========================================================== */
+function renderVerdict(){
+  const fInfo = classifyFootprint(baseState.footprint);
+  const pInfo = classifyPrivacy(baseState.privacy);
+  const largestExposure = companies[0];
+  const verdictData = [
+    {lbl:'Digital Footprint Classification', val:`${fInfo.emoji} ${fInfo.label} (${baseState.footprint}/100)`},
+    {lbl:'Privacy Classification', val:`${pInfo.emoji} ${pInfo.label} (${baseState.privacy}/100)`},
+    {lbl:'Largest Exposure Source', val:`${largestExposure.name} (${largestExposure.count} services)`},
+    {lbl:'Largest Risk Area', val:'Social Graph & Search Behavior (Estimate)'},
+    {lbl:'Biggest Improvement Opportunity', val:'Reducing tracking surface across overlapping social apps (Estimate)'}
+  ];
+  $('verdictGrid').innerHTML = verdictData.map(v=>`
+    <div class="verdict-item">
+      <div class="lbl">${v.lbl}</div>
+      <div class="val">${v.val}</div>
+    </div>`).join('');
+}
+renderVerdict();
+
+/* ===========================================================
+   TOOLTIP HELPER
+=========================================================== */
+function attachTooltips(selector){
+  const tooltip = $('tooltip');
+  document.querySelectorAll(selector).forEach(el=>{
+    el.addEventListener('mousemove', (e)=>{
+      const tip = el.dataset.tip;
+      if(!tip) return;
+      tooltip.textContent = tip;
+      tooltip.style.left = (e.clientX + 14) + 'px';
+      tooltip.style.top = (e.clientY + 14) + 'px';
+      tooltip.classList.add('show');
+    });
+    el.addEventListener('mouseleave', ()=>{
+      tooltip.classList.remove('show');
+    });
+  });
+}
+
+/* ===========================================================
+   RESPONSIVE RE-RENDER ON RESIZE (radar stays fixed viewBox, just re-render gauges if needed)
+=========================================================== */
+window.addEventListener('resize', ()=>{
+  // SVGs use viewBox so they already scale; no action needed.
+});
+
+})();
+
+</script>
+</body>
+</html>
